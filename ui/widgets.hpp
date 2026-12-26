@@ -36,7 +36,7 @@ enum EaseKey : ImGuiID {
 // Eased values are purely visual: text and simulator state always show the exact result.
 float ease(ImGuiID key, float target, float initial, float epsilon = .002f);
 
-void load_fonts();
+void load_fonts(float scale = 1.f, float density = 2.f);
 ImVec4 color(ImU32 c);
 
 // Unicode when the loaded font has it, plain ASCII otherwise.

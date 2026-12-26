@@ -1,9 +1,9 @@
-Roboto-Medium.ttf
-Copyright 2011 Google Inc. All Rights Reserved.
-Licensed under the Apache License, Version 2.0. See Apache-2.0.txt.
+Inter-Regular.ttf
+Copyright 2016 The Inter Project Authors.
+Licensed under the SIL Open Font License, Version 1.1. See Inter-OFL.txt.
 
-Cousine-Regular.ttf
-Digitized data copyright (c) 2010 Google Corporation.
-Licensed under the SIL Open Font License, Version 1.1. See Cousine-OFL.txt.
+JetBrainsMono-Regular.ttf
+Copyright 2020 The JetBrains Mono Project Authors.
+Licensed under the SIL Open Font License, Version 1.1. See JetBrainsMono-OFL.txt.
 
-Both font files are distributed unchanged from third_party/imgui-1.90.4/misc/fonts.
+Both faces are embedded in the app so Mac, Windows and Linux draw the same text.

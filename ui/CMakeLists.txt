@@ -35,6 +35,7 @@ find_package(Threads REQUIRED)
 target_link_libraries(quantum-lab PRIVATE quantum-core glfw Threads::Threads)
 
 if(WIN32)
+    set_target_properties(quantum-lab PROPERTIES WIN32_EXECUTABLE TRUE)
     target_link_libraries(quantum-lab PRIVATE opengl32 comdlg32 shell32)
     if(MINGW)
         # Keep the exe usable on its own: no MinGW runtime DLLs beside it.
@@ -69,8 +70,8 @@ add_custom_command(TARGET quantum-lab POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         ${CMAKE_SOURCE_DIR}/packaging/licenses "${resource_dir}/licenses"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        ${IMGUI_DIR}/misc/fonts/Roboto-Medium.ttf
-        ${IMGUI_DIR}/misc/fonts/Cousine-Regular.ttf "${resource_dir}"
+        ${CMAKE_SOURCE_DIR}/ui/fonts/Inter-Regular.ttf
+        ${CMAKE_SOURCE_DIR}/ui/fonts/JetBrainsMono-Regular.ttf "${resource_dir}"
 )
 
 if(APPLE)

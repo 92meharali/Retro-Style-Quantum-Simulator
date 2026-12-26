@@ -999,8 +999,19 @@ void toast(AppState& a, ImVec2 at, ImVec2 size) {
 }
 }  // namespace
 
-void setup_workbench() {
-    load_fonts();
+void setup_workbench(GLFWwindow* window) {
+    float scale = 1.f, density = 1.f;
+    int window_w = 0, window_h = 0, framebuffer_w = 0, framebuffer_h = 0;
+    glfwGetWindowSize(window, &window_w, &window_h);
+    glfwGetFramebufferSize(window, &framebuffer_w, &framebuffer_h);
+    if (window_w > 0) density = static_cast<float>(framebuffer_w) / static_cast<float>(window_w);
+#ifndef __APPLE__
+    // Windows and Linux report a content scale. macOS already sizes the window in points.
+    float content_x = 1.f, content_y = 1.f;
+    glfwGetWindowContentScale(window, &content_x, &content_y);
+    scale = std::max(1.f, content_x);
+#endif
+    load_fonts(scale, density);
     auto& style = ui::GetStyle();
     style.WindowPadding = {14, 12};
     style.FramePadding = {10, 5};
@@ -1015,6 +1026,7 @@ void setup_workbench() {
     style.PopupRounding = 4;
     style.GrabRounding = 2;
     style.GrabMinSize = 5;
+    if (scale != 1.f) style.ScaleAllSizes(scale);
     set_theme(false);
 }
 

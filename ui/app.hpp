@@ -227,7 +227,7 @@ struct AppState {
 
 std::filesystem::path user_preset_path(const std::string& name);
 
-void app_init(AppState& app, const std::string& presets_dir);
+void app_init(AppState& app, const std::string& presets_dir, GLFWwindow* window);
 void app_shutdown(AppState& app, int window_w, int window_h);
 void app_frame(AppState& app, struct GLFWwindow* window);
 void draw_app_menu(AppState& app, struct GLFWwindow* window);  // the items behind the logo

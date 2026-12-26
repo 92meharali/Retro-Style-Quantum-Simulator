@@ -1,8 +1,9 @@
 #include "widgets.hpp"
 #include "util.hpp"
+#include "fonts/inter_regular.hpp"
+#include "fonts/jetbrains_mono_regular.hpp"
 
 #include <cstdio>
-#include <filesystem>
 
 namespace ui = ImGui;
 using namespace theme;
@@ -44,28 +45,23 @@ float ease(ImGuiID key, float target, float initial, float epsilon) {
     return value;
 }
 
-void load_fonts() {
+void load_fonts(float scale, float density) {
     auto& io = ui::GetIO();
     ImFontConfig cfg;
-    cfg.RasterizerDensity = 2;
+    cfg.RasterizerDensity = std::max(1.f, density);
+    cfg.FontDataOwnedByAtlas = false;
     static const ImWchar glyphs[] = {0x20, 0xFF, 0x370, 0x3FF, 0x2010, 0x2026, 0x27E8, 0x27E9, 0};
-    // Prefer the system typeface on macOS and fall back to the bundled fonts elsewhere.
-    auto font = [&]([[maybe_unused]] const char* system, const char* bundled, float size) {
-        std::vector<std::filesystem::path> paths;
-#ifdef __APPLE__
-        paths.push_back(std::filesystem::path("/System/Library/Fonts") / system);
-#endif
-        paths.push_back(std::filesystem::path(resource_dir()) / bundled);
-        for (const auto& path : paths)
-            if (std::filesystem::is_regular_file(path))
-                if (auto* f = io.Fonts->AddFontFromFileTTF(path.string().c_str(), size, &cfg, glyphs)) return f;
+    // The same embedded faces on every platform, so a lone Windows or Linux build matches the Mac.
+    auto font = [&](const char* data, float size) {
+        if (auto* loaded = io.Fonts->AddFontFromMemoryCompressedBase85TTF(data, size * scale, &cfg, glyphs))
+            return loaded;
         return io.Fonts->AddFontDefault();
     };
-    io.FontDefault = font("SFNS.ttf", "Roboto-Medium.ttf", 16);
-    mono = font("SFNSMono.ttf", "Cousine-Regular.ttf", 15);
-    reading = font("SFNS.ttf", "Roboto-Medium.ttf", 18);
-    heading = font("SFNS.ttf", "Roboto-Medium.ttf", 22);
-    big = font("SFNS.ttf", "Roboto-Medium.ttf", 29);
+    io.FontDefault = font(InterRegular_compressed_data_base85, 16);
+    mono = font(JetBrainsMonoRegular_compressed_data_base85, 15);
+    reading = font(InterRegular_compressed_data_base85, 18);
+    heading = font(InterRegular_compressed_data_base85, 22);
+    big = font(InterRegular_compressed_data_base85, 29);
 }
 
 ImVec4 color(ImU32 c) { return ui::ColorConvertU32ToFloat4(c); }

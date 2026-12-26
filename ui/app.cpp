@@ -250,8 +250,8 @@ void draw_app_menu(AppState& app, GLFWwindow* window) {
     if (ImGui::MenuItem("About QForge")) app.show_about = true;
 }
 
-void app_init(AppState& app, const std::string& presets_dir) {
-    setup_workbench();
+void app_init(AppState& app, const std::string& presets_dir, GLFWwindow* window) {
+    setup_workbench(window);
     app.presets_dir = presets_dir;
     app.settings.load();
     app.apply_settings();
@@ -870,7 +870,7 @@ int run_app(int argc, char** argv) {
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
 
-    app_init(app, resolve_presets_dir(argc, argv));
+    app_init(app, resolve_presets_dir(argc, argv), window);
 
     while (!glfwWindowShouldClose(window)) {
         if (app.vqe_auto_running || app.qaoa_auto_running || workbench_animating() || ImGui::IsAnyMouseDown())
