@@ -45,9 +45,9 @@ Memory is **O(2^n)** — the UI warns above 12 qubits.
 
 ## Requirements
 
-- Linux (tested on Kali/Debian)
+- macOS, Linux, or Windows
 - CMake ≥ 3.20
-- C++20 compiler (g++ 11+)
+- C++20 compiler (Apple Clang, g++ 11+, or MSVC)
 Dependencies are **vendored in `third_party/`** (Dear ImGui, GLFW, Catch2, nlohmann/json) — no Qt install required.
 
 System packages needed for OpenGL/GLFW windowing:
@@ -61,9 +61,8 @@ On Debian/Kali, GLFW is built from source by CMake. X11 and Wayland headers are 
 ## Build
 
 ```bash
-cd "/home/mehar/Quantum Simulator"
 cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build -j$(nproc)
+cmake --build build -j
 ```
 
 ## Run

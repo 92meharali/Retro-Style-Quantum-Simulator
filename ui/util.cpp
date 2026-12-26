@@ -29,6 +29,9 @@
 #include <cstdlib>
 #include <limits.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 #endif
 
 namespace fs = std::filesystem;
@@ -41,6 +44,15 @@ std::string exe_dir() {
     const DWORD len = GetModuleFileNameA(nullptr, buf, MAX_PATH);
     if (len == 0 || len >= MAX_PATH) return fs::current_path().string();
     return fs::path(buf).parent_path().string();
+}
+#elif defined(__APPLE__)
+std::string exe_dir() {
+    char buf[PATH_MAX];
+    uint32_t size = sizeof(buf);
+    if (_NSGetExecutablePath(buf, &size) != 0) return fs::current_path().string();
+    char real[PATH_MAX];
+    if (!realpath(buf, real)) return fs::path(buf).parent_path().string();
+    return fs::path(real).parent_path().string();
 }
 #else
 std::string exe_dir() {
@@ -104,6 +116,32 @@ std::optional<std::string> win32_dialog(const char* title, const char* filter,
 
     if (!(save ? GetSaveFileNameA(&ofn) : GetOpenFileNameA(&ofn))) return std::nullopt;
     return std::string(filename);
+}
+#elif defined(__APPLE__)
+std::string applescript_escape(const std::string& text) {
+    std::string out;
+    out.reserve(text.size());
+    for (char c : text) {
+        if (c == '\\' || c == '"') out.push_back('\\');
+        if (c == '\n' || c == '\r') continue;
+        out.push_back(c);
+    }
+    return out;
+}
+
+std::optional<std::string> macos_dialog(const std::string& script) {
+    std::array<char, 4096> buffer{};
+    const std::string cmd = std::string("osascript -e '") + script + "' 2>/dev/null";
+    FILE* pipe = popen(cmd.c_str(), "r");
+    if (!pipe) return std::nullopt;
+    if (!fgets(buffer.data(), static_cast<int>(buffer.size()), pipe)) {
+        pclose(pipe);
+        return std::nullopt;
+    }
+    pclose(pipe);
+    std::string path(buffer.data());
+    while (!path.empty() && (path.back() == '\n' || path.back() == '\r')) path.pop_back();
+    return path.empty() ? std::nullopt : std::optional<std::string>(path);
 }
 #else
 std::optional<std::string> zenity_dialog(const char* args) {
@@ -277,6 +315,8 @@ void AppSettings::add_recent_file(const std::string& path) {
 void open_external_url(const char* url) {
 #ifdef _WIN32
     ShellExecuteA(nullptr, "open", url, nullptr, nullptr, SW_SHOWNORMAL);
+#elif defined(__APPLE__)
+    std::system((std::string("open '") + url + "' >/dev/null 2>&1").c_str());
 #else
     std::system((std::string("xdg-open '") + url + "' >/dev/null 2>&1").c_str());
 #endif
@@ -286,6 +326,10 @@ std::optional<std::string> native_open_file_dialog(const char* title, const char
 #ifdef _WIN32
     const char* f = linux_style_filter(filter) ? "JSON Files\0*.json\0All Files (*.*)\0*.*\0\0" : filter;
     return win32_dialog(title, f, nullptr, false);
+#elif defined(__APPLE__)
+    (void)filter;
+    return macos_dialog("POSIX path of (choose file with prompt \"" +
+                        applescript_escape(title ? title : "Open") + "\")");
 #else
     return zenity_dialog((std::string("--file-selection --title=\"") + title + "\" --file-filter=\"" +
                           filter + "\"")
@@ -298,6 +342,11 @@ std::optional<std::string> native_save_file_dialog(const char* title, const char
 #ifdef _WIN32
     const char* f = linux_style_filter(filter) ? "JSON Files\0*.json\0All Files (*.*)\0*.*\0\0" : filter;
     return win32_dialog(title, f, default_name, true);
+#elif defined(__APPLE__)
+    (void)filter;
+    return macos_dialog("POSIX path of (choose file name with prompt \"" +
+                        applescript_escape(title ? title : "Save") + "\" default name \"" +
+                        applescript_escape(default_name ? default_name : "untitled") + "\")");
 #else
     return zenity_dialog((std::string("--file-selection --save --confirm-overwrite --title=\"") +
                           title + "\" --filename=\"" + default_name + "\" --file-filter=\"" + filter + "\"")
